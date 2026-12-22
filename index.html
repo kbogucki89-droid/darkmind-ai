@@ -1,0 +1,3036 @@
+
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>DarkMind AI</title>
+<style>
+:root {
+    color-scheme: dark;
+    --bg: #08080b;
+    --sidebar: #0b0b10;
+    --surface: #101015;
+    --surface-raised: #15151b;
+    --surface-hover: #1b1b22;
+    --border: rgba(232, 228, 244, 0.075);
+    --border-strong: rgba(184, 157, 224, 0.2);
+    --text: #f3f1f6;
+    --muted: #9996a1;
+    --subtle: #706d78;
+    --accent: #9b80c2;
+    --accent-bright: #b69bdc;
+    --accent-deep: #694d91;
+    --font: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+}
+
+* {
+    box-sizing: border-box;
+}
+
+html,
+body {
+    width: 100%;
+    height: 100%;
+    margin: 0;
+}
+
+body {
+    min-width: 320px;
+    overflow: hidden;
+    background:
+        radial-gradient(ellipse at 68% 28%, rgba(100, 75, 135, 0.07), transparent 42%),
+        var(--bg);
+    color: var(--text);
+    font-family: var(--font);
+    -webkit-font-smoothing: antialiased;
+}
+
+button,
+textarea {
+    font: inherit;
+}
+
+button {
+    color: inherit;
+}
+
+.app {
+    display: flex;
+    width: 100%;
+    height: 100vh;
+    height: 100dvh;
+}
+
+.sidebar {
+    display: flex;
+    flex: 0 0 258px;
+    flex-direction: column;
+    min-width: 0;
+    padding: 24px 16px 14px;
+    background:
+        linear-gradient(180deg, rgba(19, 18, 24, 0.72), transparent 42%),
+        var(--sidebar);
+    border-right: 1px solid var(--border);
+}
+
+.brand {
+    display: flex;
+    align-items: center;
+    gap: 11px;
+    margin: 0 7px 24px;
+    color: var(--text);
+    text-decoration: none;
+}
+
+.brand-mark,
+.welcome-mark {
+    display: grid;
+    flex: 0 0 auto;
+    place-items: center;
+    color: #f5edff;
+    background: linear-gradient(145deg, #a487ce, #70558f 74%, #51406c);
+    box-shadow: 0 5px 20px rgba(120, 91, 158, 0.2), inset 0 1px rgba(255, 255, 255, 0.24);
+}
+
+.brand-mark {
+    width: 36px;
+    height: 36px;
+    border-radius: 12px;
+}
+
+.brand-mark svg,
+.welcome-mark svg {
+    width: 22px;
+    height: 22px;
+}
+
+.brand-name {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    font-size: 15px;
+    font-weight: 700;
+    letter-spacing: -0.035em;
+}
+
+.brand-name small {
+    color: var(--muted);
+    font-size: 9px;
+    font-weight: 600;
+    letter-spacing: 0.17em;
+    text-transform: uppercase;
+}
+
+.new {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    width: 100%;
+    min-height: 44px;
+    padding: 0 14px;
+    color: #f3edff;
+    background: linear-gradient(110deg, rgba(121, 91, 158, 0.14), rgba(72, 58, 91, 0.1));
+    border: 1px solid var(--border-strong);
+    border-radius: 12px;
+    cursor: pointer;
+    font-size: 13px;
+    font-weight: 600;
+    transition: background 160ms ease, border-color 160ms ease, transform 160ms ease;
+}
+
+.new svg {
+    width: 17px;
+    height: 17px;
+    color: var(--accent-bright);
+}
+
+.new:hover {
+    transform: translateY(-1px);
+    background: rgba(139, 111, 177, 0.2);
+    border-color: rgba(184, 157, 224, 0.35);
+}
+
+.history-heading {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin: 25px 8px 10px;
+    color: var(--subtle);
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 0.14em;
+}
+
+.history-list {
+    flex: 1;
+    min-height: 0;
+    overflow: auto;
+    scrollbar-color: #373243 transparent;
+    scrollbar-width: thin;
+}
+
+.history {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    overflow: hidden;
+    padding: 10px 11px;
+    color: #aaa6b6;
+    border: 1px solid transparent;
+    border-radius: 9px;
+    cursor: pointer;
+    font-size: 12px;
+    line-height: 1.4;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    transition: color 150ms ease, background 150ms ease, border-color 150ms ease;
+}
+
+.history-title {
+    min-width: 0;
+    flex: 1;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.history-delete {
+    display: grid;
+    flex: 0 0 24px;
+    width: 24px;
+    height: 24px;
+    place-items: center;
+    padding: 0;
+    color: #8d8997;
+    background: transparent;
+    border: 0;
+    border-radius: 7px;
+    cursor: pointer;
+    font-size: 17px;
+    line-height: 1;
+    opacity: 0.72;
+    transition: color 150ms ease, background 150ms ease, opacity 150ms ease;
+}
+
+.history-delete:hover,
+.history-delete:focus-visible {
+    color: #f0d7e2;
+    background: rgba(191, 107, 145, 0.16);
+    opacity: 1;
+}
+
+.history:hover {
+    color: var(--text);
+    background: var(--surface-hover);
+    border-color: var(--border);
+}
+
+.clear-history {
+    display: flex;
+    flex: 0 0 auto;
+    align-items: center;
+    gap: 8px;
+    width: 100%;
+    margin: 6px 0 12px;
+    padding: 8px 10px;
+    color: #8d8997;
+    background: transparent;
+    border: 1px solid transparent;
+    border-radius: 9px;
+    cursor: pointer;
+    text-align: left;
+    font-size: 11px;
+    transition: color 150ms ease, background 150ms ease, border-color 150ms ease;
+}
+
+.clear-history svg {
+    width: 14px;
+    height: 14px;
+}
+
+.clear-history:hover {
+    color: #e4c4d1;
+    background: rgba(191, 107, 145, 0.08);
+    border-color: rgba(191, 107, 145, 0.13);
+}
+
+.sidebar-footer {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    padding-top: 15px;
+    border-top: 1px solid var(--border);
+}
+
+.sidebar-link {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    width: 100%;
+    padding: 9px 10px;
+    color: #aaa6b6;
+    background: transparent;
+    border: 0;
+    border-radius: 9px;
+    cursor: pointer;
+    text-align: left;
+    font-size: 12px;
+    transition: color 150ms ease, background 150ms ease;
+}
+
+.sidebar-link:hover {
+    color: var(--text);
+    background: var(--surface-hover);
+}
+
+.sidebar-link svg {
+    width: 16px;
+    height: 16px;
+    color: var(--muted);
+}
+
+.pro-card {
+    padding: 13px;
+    background:
+        radial-gradient(ellipse at 100% 0, rgba(140, 112, 179, 0.13), transparent 58%),
+        #141319;
+    border: 1px solid rgba(184, 157, 224, 0.15);
+    border-radius: 13px;
+}
+
+.pro-label {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    margin-bottom: 8px;
+    color: var(--accent-bright);
+    font-size: 9px;
+    font-weight: 800;
+    letter-spacing: 0.14em;
+}
+
+.pro-label svg {
+    width: 12px;
+    height: 12px;
+}
+
+.pro-card strong {
+    display: block;
+    margin-bottom: 5px;
+    font-size: 12px;
+    letter-spacing: -0.01em;
+}
+
+.pro-card p {
+    margin: 0 0 11px;
+    color: var(--muted);
+    font-size: 10px;
+    line-height: 1.5;
+}
+
+.pro-button {
+    display: flex;
+    width: 100%;
+    min-height: 30px;
+    align-items: center;
+    justify-content: center;
+    color: #f7f1ff;
+    background: rgba(145, 94, 224, 0.19);
+    border: 1px solid rgba(177, 137, 246, 0.23);
+    border-radius: 8px;
+    cursor: pointer;
+    font-size: 10px;
+    font-weight: 650;
+    text-decoration: none;
+    transition: background 150ms ease;
+}
+
+.pro-button:hover {
+    background: rgba(145, 94, 224, 0.32);
+}
+
+.profile-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 4px 3px 2px;
+}
+
+.profile-avatar {
+    display: grid;
+    flex: 0 0 32px;
+    width: 32px;
+    height: 32px;
+    place-items: center;
+    color: #e8dcff;
+    background: linear-gradient(145deg, #393047, #24212d);
+    border: 1px solid rgba(199, 171, 255, 0.17);
+    border-radius: 50%;
+    font-size: 10px;
+    font-weight: 700;
+}
+
+.profile-details {
+    display: flex;
+    min-width: 0;
+    flex: 1;
+    flex-direction: column;
+    gap: 3px;
+    color: #ded9e8;
+    font-size: 11px;
+    font-weight: 600;
+}
+
+.profile-details span {
+    color: var(--subtle);
+    font-size: 9px;
+    font-weight: 500;
+}
+
+.profile-menu {
+    padding: 5px;
+    color: var(--muted);
+    background: transparent;
+    border: 0;
+    cursor: pointer;
+    font-size: 18px;
+}
+
+.main {
+    display: flex;
+    min-width: 0;
+    flex: 1;
+    flex-direction: column;
+}
+
+.top {
+    display: flex;
+    flex: 0 0 64px;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 32px;
+    border-bottom: 1px solid var(--border);
+}
+
+.top-context {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    color: #d5d2dc;
+    font-size: 12px;
+    font-weight: 600;
+}
+
+.top-context .top-muted {
+    color: var(--muted);
+    font-weight: 450;
+}
+
+.top-separator {
+    color: #555160;
+}
+
+.top-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    padding: 7px 10px;
+    color: #9f9aab;
+    background: rgba(255, 255, 255, 0.018);
+    border: 1px solid var(--border);
+    border-radius: 999px;
+    font-size: 10px;
+}
+
+.top-badge span {
+    width: 6px;
+    height: 6px;
+    background: #a48bc7;
+    border-radius: 50%;
+    box-shadow: 0 0 9px rgba(164, 139, 199, 0.55);
+}
+
+.content {
+    display: flex;
+    min-height: 0;
+    flex: 1;
+    flex-direction: column;
+    align-items: center;
+    overflow: hidden;
+    padding: 24px 36px 15px;
+}
+
+.conversation-shell {
+    position: relative;
+    display: flex;
+    width: min(940px, 100%);
+    min-height: 0;
+    flex: 1;
+    flex-direction: column;
+}
+
+.welcome {
+    position: absolute;
+    z-index: 1;
+    inset: 0 0 166px;
+    display: block;
+    pointer-events: none;
+    text-align: center;
+}
+
+.welcome-content {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: min(100%, 760px);
+    padding: 20px;
+    transform: translate(-50%, -50%);
+}
+
+.welcome-mark {
+    width: 54px;
+    height: 54px;
+    margin: 0 auto 20px;
+    border: 1px solid rgba(231, 211, 255, 0.24);
+    border-radius: 18px;
+    box-shadow: 0 9px 38px rgba(131, 76, 222, 0.26), inset 0 1px rgba(255, 255, 255, 0.3);
+}
+
+.welcome-mark svg {
+    width: 29px;
+    height: 29px;
+}
+
+.welcome-eyebrow {
+    margin: 0 0 12px;
+    color: var(--accent-bright);
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+}
+
+.welcome h1 {
+    margin: 0;
+    color: #f6f2fb;
+    font-size: clamp(36px, 4.5vw, 54px);
+    font-weight: 650;
+    letter-spacing: -0.06em;
+    line-height: 1.08;
+}
+
+.welcome h1 span {
+    color: #ad97ce;
+}
+
+.welcome-description {
+    max-width: 450px;
+    margin: 15px auto 0;
+    color: var(--muted);
+    font-size: 13px;
+    line-height: 1.65;
+}
+
+.welcome-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+    width: min(100%, 690px);
+    margin: 30px auto 0;
+    text-align: left;
+}
+
+.idea-card {
+    display: flex;
+    min-width: 0;
+    align-items: flex-start;
+    gap: 13px;
+    padding: 16px;
+    background:
+        linear-gradient(145deg, rgba(22, 21, 29, 0.92), rgba(15, 15, 20, 0.94));
+    border: 1px solid rgba(232, 228, 244, 0.085);
+    border-radius: 14px;
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.12), inset 0 1px rgba(255, 255, 255, 0.025);
+    animation: cardAppear 420ms ease both;
+    transition: border-color 180ms ease, background 180ms ease, transform 180ms ease;
+}
+
+.idea-card:nth-child(2) {
+    animation-delay: 60ms;
+}
+
+.idea-card:nth-child(3) {
+    animation-delay: 120ms;
+}
+
+.idea-card:nth-child(4) {
+    animation-delay: 180ms;
+}
+
+.idea-card-icon {
+    display: grid;
+    flex: 0 0 36px;
+    width: 36px;
+    height: 36px;
+    place-items: center;
+    color: #b7a0db;
+    background: rgba(148, 117, 190, 0.1);
+    border: 1px solid rgba(184, 157, 224, 0.12);
+    border-radius: 11px;
+}
+
+.idea-card-icon svg {
+    width: 17px;
+    height: 17px;
+}
+
+.idea-card-copy {
+    display: flex;
+    min-width: 0;
+    flex-direction: column;
+    gap: 5px;
+    padding-top: 1px;
+}
+
+.idea-card-title {
+    color: #e8e4ed;
+    font-size: 12px;
+    font-weight: 620;
+    letter-spacing: -0.01em;
+}
+
+.idea-card-description {
+    color: #8d8996;
+    font-size: 10px;
+    line-height: 1.5;
+}
+
+@keyframes cardAppear {
+    from {
+        opacity: 0;
+        transform: translateY(8px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+.messages {
+    width: 100%;
+    min-height: 0;
+    flex: 1;
+    overflow: auto;
+    padding: 12px 10px 22px;
+    scrollbar-color: #393444 transparent;
+    scrollbar-width: thin;
+}
+
+#messages:empty {
+    display: none;
+}
+
+.message {
+    max-width: min(82%, 760px);
+    margin: 13px 0;
+    padding: 15px 18px;
+    overflow-wrap: anywhere;
+    color: #dcd8e5;
+    background: linear-gradient(145deg, rgba(23, 23, 29, 0.97), rgba(17, 17, 22, 0.97));
+    border: 1px solid var(--border);
+    border-radius: 16px 16px 16px 5px;
+    box-shadow: 0 7px 22px rgba(0, 0, 0, 0.1);
+    font-size: 14px;
+    line-height: 1.7;
+    white-space: pre-wrap;
+    animation: messageAppear 240ms ease both;
+}
+
+.message.user {
+    margin-left: auto;
+    color: #f3edff;
+    background: linear-gradient(140deg, rgba(92, 72, 121, 0.34), rgba(55, 47, 68, 0.42));
+    border-color: rgba(184, 157, 224, 0.17);
+    border-radius: 16px 16px 5px 16px;
+}
+
+.message.assistant {
+    margin-right: auto;
+}
+
+.message-speaker {
+    display: block;
+    margin-bottom: 5px;
+    color: #c9b9e2;
+    font-weight: 650;
+}
+
+.message.assistant p {
+    margin: 0 0 10px;
+    white-space: normal;
+}
+
+.message.assistant p:last-child {
+    margin-bottom: 0;
+}
+
+.message.assistant ul,
+.message.assistant ol {
+    margin: 4px 0 12px;
+    padding-left: 22px;
+    white-space: normal;
+}
+
+.message.assistant li {
+    margin: 4px 0;
+    padding-left: 2px;
+}
+
+.inline-code {
+    padding: 2px 5px;
+    color: #e2d4f4;
+    background: rgba(0, 0, 0, 0.3);
+    border: 1px solid rgba(204, 190, 226, 0.1);
+    border-radius: 5px;
+    font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+    font-size: 0.9em;
+}
+
+.code-block {
+    margin: 12px 0;
+    overflow: hidden;
+    background: #0a0a0e;
+    border: 1px solid rgba(204, 190, 226, 0.13);
+    border-radius: 11px;
+}
+
+.code-block-toolbar {
+    display: flex;
+    min-height: 34px;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 5px 9px 5px 12px;
+    background: rgba(255, 255, 255, 0.025);
+    border-bottom: 1px solid rgba(204, 190, 226, 0.09);
+}
+
+.code-language {
+    overflow: hidden;
+    color: #a7a0b2;
+    font-family: var(--font);
+    font-size: 9px;
+    font-weight: 650;
+    letter-spacing: 0.08em;
+    text-overflow: ellipsis;
+    text-transform: uppercase;
+}
+
+.copy-code {
+    flex: 0 0 auto;
+    padding: 4px 8px;
+    color: #c6bbd7;
+    background: rgba(255, 255, 255, 0.04);
+    border: 1px solid rgba(204, 190, 226, 0.11);
+    border-radius: 6px;
+    cursor: pointer;
+    font-family: var(--font);
+    font-size: 10px;
+    transition: color 150ms ease, background 150ms ease, border-color 150ms ease;
+}
+
+.copy-code:hover {
+    color: #f0e9fa;
+    background: rgba(160, 128, 194, 0.15);
+    border-color: rgba(184, 157, 224, 0.25);
+}
+
+.copy-code.copied {
+    color: #b7d6bf;
+}
+
+.copy-code.copy-error {
+    color: #e8aab0;
+}
+
+.code-block pre {
+    max-width: 100%;
+    margin: 0;
+    overflow: auto;
+    padding: 13px 14px;
+    color: #e0dce8;
+    font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+    font-size: 11px;
+    line-height: 1.65;
+    tab-size: 4;
+    white-space: pre;
+}
+
+.code-block code {
+    font: inherit;
+}
+
+.message-image {
+    max-width: 100%;
+    margin-top: 10px;
+}
+
+.message-image img {
+    display: block;
+    max-width: min(100%, 360px);
+    max-height: 300px;
+    object-fit: contain;
+    border: 1px solid rgba(204, 190, 226, 0.16);
+    border-radius: 11px;
+}
+
+.message-image-unavailable {
+    color: #a7a0b2;
+    font-size: 11px;
+}
+
+.typing-indicator {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    color: #bdb5ce;
+}
+
+.typing-dots {
+    display: inline-flex;
+    gap: 3px;
+    color: var(--accent-bright);
+}
+
+.typing-dots span {
+    animation: typingDot 1.2s infinite;
+}
+
+.typing-dots span:nth-child(2) {
+    animation-delay: 0.2s;
+}
+
+.typing-dots span:nth-child(3) {
+    animation-delay: 0.4s;
+}
+
+.composer-wrap {
+    position: relative;
+    z-index: 2;
+    flex: 0 0 auto;
+    padding: 12px 0 0;
+    background: linear-gradient(180deg, transparent, rgba(8, 8, 11, 0.78) 15%);
+}
+
+.assistant-mode-picker {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 7px;
+    padding: 0 2px 10px;
+}
+
+.assistant-mode-label {
+    margin-right: 3px;
+    color: var(--subtle);
+    font-size: 10px;
+}
+
+.assistant-mode {
+    min-height: 30px;
+    padding: 6px 10px;
+    color: #aaa5b3;
+    background: rgba(255, 255, 255, 0.025);
+    border: 1px solid var(--border);
+    border-radius: 9px;
+    cursor: pointer;
+    font: inherit;
+    font-size: 10px;
+    font-weight: 550;
+    transition: color 150ms ease, background 150ms ease, border-color 150ms ease;
+}
+
+.assistant-mode:hover {
+    color: var(--text);
+    background: rgba(145, 94, 224, 0.08);
+    border-color: var(--border-strong);
+}
+
+.assistant-mode[aria-pressed="true"] {
+    color: #f0e8ff;
+    background: rgba(145, 94, 224, 0.17);
+    border-color: rgba(177, 137, 246, 0.34);
+    box-shadow: inset 0 0 0 1px rgba(177, 137, 246, 0.06);
+}
+
+.image-file-input {
+    display: none;
+}
+
+.image-preview[hidden],
+.image-error:empty {
+    display: none;
+}
+
+.image-preview {
+    position: relative;
+    display: inline-flex;
+    margin: 0 0 9px 5px;
+    padding: 4px;
+    background: rgba(18, 18, 24, 0.96);
+    border: 1px solid rgba(204, 190, 226, 0.16);
+    border-radius: 11px;
+    box-shadow: 0 8px 22px rgba(0, 0, 0, 0.2);
+}
+
+.image-preview img {
+    display: block;
+    width: 88px;
+    height: 66px;
+    object-fit: cover;
+    border-radius: 7px;
+}
+
+.image-remove {
+    position: absolute;
+    top: -8px;
+    right: -8px;
+    display: grid;
+    width: 23px;
+    height: 23px;
+    place-items: center;
+    padding: 0;
+    color: #f0e9fa;
+    background: #37303f;
+    border: 1px solid rgba(221, 206, 243, 0.25);
+    border-radius: 50%;
+    cursor: pointer;
+    font-size: 16px;
+    line-height: 1;
+}
+
+.image-remove:hover {
+    background: #5a3a53;
+}
+
+.image-error {
+    margin: 0 0 8px 5px;
+    color: #e7aab2;
+    font-size: 10px;
+    line-height: 1.5;
+}
+
+.composer {
+    display: flex;
+    align-items: flex-end;
+    gap: 12px;
+    width: 100%;
+    min-height: 70px;
+    padding: 10px 10px 10px 18px;
+    background: linear-gradient(145deg, rgba(22, 22, 28, 0.98), rgba(15, 15, 20, 0.98));
+    border: 1px solid rgba(216, 208, 230, 0.12);
+    border-radius: 18px;
+    box-shadow: 0 12px 40px rgba(0, 0, 0, 0.28), inset 0 1px rgba(255, 255, 255, 0.025);
+    transition: border-color 160ms ease, box-shadow 160ms ease;
+}
+
+.attach-button {
+    display: grid;
+    flex: 0 0 38px;
+    width: 38px;
+    height: 38px;
+    place-items: center;
+    padding: 0;
+    color: #aaa1b7;
+    background: rgba(255, 255, 255, 0.035);
+    border: 1px solid rgba(216, 208, 230, 0.1);
+    border-radius: 10px;
+    cursor: pointer;
+    transition: color 150ms ease, background 150ms ease, border-color 150ms ease;
+}
+
+.attach-button:hover {
+    color: #e4d7f4;
+    background: rgba(160, 128, 194, 0.12);
+    border-color: rgba(184, 157, 224, 0.25);
+}
+
+.attach-button svg {
+    width: 17px;
+    height: 17px;
+}
+
+.composer:focus-within {
+    border-color: rgba(174, 149, 211, 0.38);
+    box-shadow: 0 12px 40px rgba(0, 0, 0, 0.28), 0 0 0 3px rgba(133, 108, 170, 0.07);
+}
+
+textarea {
+    width: 100%;
+    min-width: 0;
+    min-height: 46px;
+    max-height: 180px;
+    flex: 1;
+    resize: vertical;
+    padding: 12px 0 8px;
+    color: var(--text);
+    background: transparent;
+    border: 0;
+    outline: 0;
+    font-size: 14px;
+    line-height: 1.5;
+}
+
+textarea::placeholder {
+    color: #777383;
+}
+
+.send {
+    display: inline-flex;
+    flex: 0 0 auto;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    min-width: 94px;
+    height: 44px;
+    padding: 0 15px;
+    color: #fff;
+    background: linear-gradient(135deg, #8768ad, #664d87);
+    border: 1px solid rgba(218, 203, 238, 0.16);
+    border-radius: 12px;
+    box-shadow: 0 5px 16px rgba(102, 75, 139, 0.19);
+    cursor: pointer;
+    font-size: 12px;
+    font-weight: 650;
+    transition: filter 150ms ease, transform 150ms ease;
+}
+
+.send:hover {
+    filter: brightness(1.12);
+    transform: translateY(-1px);
+}
+
+.send svg {
+    width: 15px;
+    height: 15px;
+}
+
+.composer-meta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 9px 4px 0;
+    color: var(--subtle);
+    font-size: 9px;
+}
+
+.daily-usage {
+    display: inline-flex;
+    flex: 0 0 auto;
+    align-items: center;
+    color: var(--accent-bright);
+    font-weight: 600;
+    white-space: nowrap;
+}
+
+.daily-usage.pro-plan {
+    padding: 4px 9px;
+    color: #e8dcff;
+    background: rgba(145, 94, 224, 0.13);
+    border: 1px solid rgba(177, 137, 246, 0.25);
+    border-radius: 999px;
+}
+
+.daily-usage.limit-reached {
+    color: #e6a3aa;
+}
+
+.note {
+    color: #777383;
+    text-align: right;
+}
+
+@keyframes messageAppear {
+    from {
+        opacity: 0;
+        transform: translateY(7px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+@keyframes typingDot {
+    0%, 60%, 100% {
+        opacity: 0.35;
+        transform: translateY(0);
+    }
+    30% {
+        opacity: 1;
+        transform: translateY(-3px);
+    }
+}
+
+@media (max-width: 900px) {
+    .sidebar {
+        flex-basis: 224px;
+    }
+
+    .top {
+        padding: 0 24px;
+    }
+
+    .content {
+        padding-right: 24px;
+        padding-left: 24px;
+    }
+}
+
+@media (min-width: 641px) and (max-height: 720px) {
+    .welcome {
+        position: relative;
+        inset: auto;
+        min-height: 0;
+        flex: 1;
+        overflow-y: auto;
+        overscroll-behavior: contain;
+    }
+
+    .welcome-content {
+        position: relative;
+        top: auto;
+        left: auto;
+        margin: 0 auto;
+        padding: 16px 20px 24px;
+        transform: none;
+    }
+
+    .welcome-mark {
+        width: 46px;
+        height: 46px;
+        margin-bottom: 12px;
+    }
+
+    .welcome-grid {
+        gap: 9px;
+        margin-top: 20px;
+    }
+
+    .idea-card {
+        padding: 12px;
+    }
+}
+
+@media (max-width: 640px) {
+    .app {
+        flex-direction: column;
+    }
+
+    .sidebar {
+        display: grid;
+        flex: 0 0 auto;
+        grid-template-columns: minmax(0, 1fr) auto;
+        gap: 9px 12px;
+        width: 100%;
+        padding: 10px 13px 9px;
+        border-right: 0;
+        border-bottom: 1px solid var(--border);
+    }
+
+    .brand {
+        min-width: 0;
+        margin: 0;
+    }
+
+    .brand-mark {
+        width: 32px;
+        height: 32px;
+        border-radius: 10px;
+    }
+
+    .brand-name {
+        font-size: 13px;
+    }
+
+    .new {
+        width: auto;
+        min-height: 36px;
+        padding: 0 11px;
+        font-size: 11px;
+    }
+
+    .new svg {
+        width: 15px;
+        height: 15px;
+    }
+
+    .history-heading {
+        display: none;
+    }
+
+    .history-list {
+        display: flex;
+        grid-column: 1 / -1;
+        gap: 6px;
+        max-height: 36px;
+        overflow-x: auto;
+        overflow-y: hidden;
+    }
+
+    .history {
+        flex: 0 0 auto;
+        width: min(180px, 42vw);
+        max-width: 180px;
+        padding: 8px 10px;
+        background: rgba(255, 255, 255, 0.025);
+        border-color: var(--border);
+        font-size: 10px;
+    }
+
+    .history-delete {
+        flex-basis: 21px;
+        width: 21px;
+        height: 21px;
+        opacity: 0.9;
+    }
+
+    .clear-history {
+        grid-column: 1 / -1;
+        justify-self: start;
+        width: auto;
+        margin: -5px 0 0;
+        padding: 4px 8px;
+        font-size: 9px;
+    }
+
+    .sidebar-footer {
+        display: grid;
+        grid-column: 1 / -1;
+        grid-template-columns: auto minmax(0, 1fr) auto;
+        align-items: center;
+        gap: 8px;
+        padding-top: 8px;
+        border-top: 0;
+    }
+
+    .sidebar-link {
+        width: auto;
+        padding: 8px;
+        font-size: 10px;
+    }
+
+    .pro-card {
+        display: flex;
+        min-width: 0;
+        align-items: center;
+        gap: 8px;
+        padding: 7px 9px;
+    }
+
+    .pro-label {
+        flex: 0 0 auto;
+        margin: 0;
+        font-size: 8px;
+    }
+
+    .pro-card strong {
+        overflow: hidden;
+        margin: 0;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+        font-size: 9px;
+    }
+
+    .pro-card p,
+    .pro-button {
+        display: none;
+    }
+
+    .profile-row {
+        gap: 0;
+        padding: 0;
+    }
+
+    .profile-avatar {
+        flex-basis: 30px;
+        width: 30px;
+        height: 30px;
+    }
+
+    .profile-details,
+    .profile-menu {
+        display: none;
+    }
+
+    .top {
+        flex-basis: 50px;
+        padding: 0 17px;
+    }
+
+    .top-context {
+        gap: 7px;
+        font-size: 11px;
+    }
+
+    .top-badge {
+        padding: 6px 8px;
+        font-size: 9px;
+    }
+
+    .content {
+        padding: 12px 13px 10px;
+    }
+
+    .welcome {
+        position: relative;
+        inset: auto;
+        min-height: 0;
+        flex: 1;
+        overflow-y: auto;
+        overscroll-behavior: contain;
+    }
+
+    .welcome-content {
+        position: relative;
+        top: auto;
+        left: auto;
+        width: 100%;
+        margin: 0 auto;
+        padding: 22px 4px 24px;
+        transform: none;
+    }
+
+    .welcome-mark {
+        width: 46px;
+        height: 46px;
+        margin-bottom: 16px;
+        border-radius: 15px;
+    }
+
+    .welcome h1 {
+        font-size: clamp(32px, 8vw, 42px);
+    }
+
+    .welcome-description {
+        max-width: 330px;
+        margin-top: 11px;
+        font-size: 12px;
+    }
+
+    .welcome-grid {
+        gap: 9px;
+        margin-top: 21px;
+    }
+
+    .idea-card {
+        gap: 9px;
+        padding: 12px;
+        border-radius: 12px;
+    }
+
+    .idea-card-icon {
+        flex-basis: 30px;
+        width: 30px;
+        height: 30px;
+        border-radius: 9px;
+    }
+
+    .idea-card-icon svg {
+        width: 15px;
+        height: 15px;
+    }
+
+    .idea-card-title {
+        font-size: 10px;
+    }
+
+    .idea-card-description {
+        font-size: 9px;
+    }
+
+    .messages {
+        padding: 8px 2px 16px;
+    }
+
+    .message {
+        max-width: 92%;
+        padding: 12px 14px;
+        font-size: 13px;
+    }
+
+    .composer-wrap {
+        padding-top: 7px;
+    }
+
+    .composer {
+        min-height: 62px;
+        gap: 8px;
+        padding: 7px 7px 7px 13px;
+        border-radius: 15px;
+    }
+
+    .attach-button {
+        flex-basis: 34px;
+        width: 34px;
+        height: 34px;
+        border-radius: 9px;
+    }
+
+    .image-preview img {
+        width: 72px;
+        height: 54px;
+    }
+
+    textarea {
+        min-height: 42px;
+        padding: 10px 0 6px;
+        font-size: 13px;
+    }
+
+    .send {
+        min-width: 42px;
+        width: 42px;
+        height: 42px;
+        padding: 0;
+        border-radius: 11px;
+        font-size: 0;
+    }
+
+    .send svg {
+        width: 17px;
+        height: 17px;
+    }
+
+    .composer-meta {
+        padding-top: 7px;
+        font-size: 8px;
+    }
+
+    .composer-hint {
+        display: none;
+    }
+}
+
+@media (max-width: 380px) {
+    .sidebar {
+        padding-right: 9px;
+        padding-left: 9px;
+    }
+
+    .pro-card {
+        gap: 5px;
+        padding-right: 6px;
+        padding-left: 6px;
+    }
+
+    .top-badge {
+        gap: 5px;
+    }
+
+    .content {
+        padding-right: 9px;
+        padding-left: 9px;
+    }
+
+    .welcome-grid {
+        grid-template-columns: 1fr;
+        max-width: 330px;
+        margin-top: 17px;
+    }
+
+    .idea-card {
+        align-items: center;
+        padding: 10px 12px;
+    }
+
+    .idea-card-copy {
+        gap: 3px;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+        scroll-behavior: auto !important;
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+    }
+}
+
+.profile-details strong {
+    overflow: hidden;
+    color: #ded9e8;
+    font-size: 11px;
+    font-weight: 600;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.profile-menu {
+    flex: 0 0 auto;
+    padding: 7px 9px;
+    color: #e8dcff;
+    background: rgba(145, 94, 224, 0.12);
+    border: 1px solid rgba(177, 137, 246, 0.2);
+    border-radius: 8px;
+    font-size: 10px;
+    font-weight: 600;
+    white-space: nowrap;
+}
+
+.profile-menu:hover {
+    background: rgba(145, 94, 224, 0.23);
+}
+
+.auth-overlay {
+    position: fixed;
+    z-index: 20;
+    inset: 0;
+    display: grid;
+    place-items: center;
+    padding: 20px;
+    background: rgba(4, 4, 8, 0.76);
+    backdrop-filter: blur(12px);
+}
+
+.auth-overlay[hidden] {
+    display: none;
+}
+
+.auth-dialog {
+    position: relative;
+    width: min(420px, 100%);
+    padding: 34px;
+    background:
+        radial-gradient(ellipse at 50% 0, rgba(132, 91, 184, 0.14), transparent 55%),
+        #111116;
+    border: 1px solid var(--border-strong);
+    border-radius: 20px;
+    box-shadow: 0 28px 90px rgba(0, 0, 0, 0.62);
+}
+
+.auth-close {
+    position: absolute;
+    top: 14px;
+    right: 14px;
+    display: grid;
+    width: 32px;
+    height: 32px;
+    place-items: center;
+    color: var(--muted);
+    background: transparent;
+    border: 1px solid var(--border);
+    border-radius: 9px;
+    cursor: pointer;
+    font-size: 19px;
+}
+
+.auth-brand {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 24px;
+    color: var(--text);
+    font-size: 13px;
+    font-weight: 650;
+}
+
+.auth-brand-mark {
+    display: grid;
+    width: 34px;
+    height: 34px;
+    place-items: center;
+    color: var(--accent-bright);
+    background: rgba(145, 94, 224, 0.14);
+    border: 1px solid var(--border-strong);
+    border-radius: 11px;
+}
+
+.auth-brand-mark svg {
+    width: 19px;
+    height: 19px;
+}
+
+.auth-dialog h2 {
+    margin: 0;
+    color: var(--text);
+    font-size: 23px;
+    letter-spacing: -0.04em;
+}
+
+.auth-description {
+    margin: 8px 0 22px;
+    color: var(--muted);
+    font-size: 12px;
+    line-height: 1.6;
+}
+
+.auth-form {
+    display: grid;
+    gap: 8px;
+}
+
+.auth-form label {
+    margin-top: 5px;
+    color: #d7d2df;
+    font-size: 11px;
+    font-weight: 600;
+}
+
+.auth-form input {
+    width: 100%;
+    min-height: 43px;
+    padding: 0 12px;
+    color: var(--text);
+    background: #0b0b10;
+    border: 1px solid var(--border-strong);
+    border-radius: 10px;
+    font: inherit;
+    font-size: 13px;
+    outline: none;
+}
+
+.auth-form input:focus {
+    border-color: var(--accent);
+    box-shadow: 0 0 0 3px rgba(155, 128, 194, 0.12);
+}
+
+.auth-submit,
+.auth-google {
+    display: flex;
+    width: 100%;
+    min-height: 44px;
+    align-items: center;
+    justify-content: center;
+    margin-top: 8px;
+    border-radius: 10px;
+    cursor: pointer;
+    font: inherit;
+    font-size: 12px;
+    font-weight: 650;
+}
+
+.auth-submit {
+    color: #fff;
+    background: linear-gradient(135deg, #7655a1, #9b75c6);
+    border: 1px solid rgba(207, 183, 244, 0.28);
+}
+
+.auth-submit:disabled,
+.auth-google:disabled {
+    cursor: wait;
+    opacity: 0.65;
+}
+
+.auth-google {
+    gap: 9px;
+    color: var(--text);
+    background: rgba(255, 255, 255, 0.035);
+    border: 1px solid var(--border-strong);
+}
+
+.auth-google:hover {
+    background: rgba(255, 255, 255, 0.07);
+}
+
+.auth-google-mark {
+    color: var(--accent-bright);
+    font-size: 15px;
+    font-weight: 700;
+}
+
+.auth-feedback {
+    min-height: 18px;
+    margin: 4px 0 0;
+    color: #f0a6a6;
+    font-size: 11px;
+    line-height: 1.5;
+}
+
+.auth-feedback.success {
+    color: #a7d9bd;
+}
+
+.auth-divider {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin: 14px 0 6px;
+    color: var(--subtle);
+    font-size: 10px;
+}
+
+.auth-divider::before,
+.auth-divider::after {
+    height: 1px;
+    flex: 1;
+    background: var(--border);
+    content: "";
+}
+
+.auth-mode-toggle {
+    display: block;
+    margin: 16px auto 0;
+    padding: 5px;
+    color: var(--accent-bright);
+    background: transparent;
+    border: 0;
+    cursor: pointer;
+    font: inherit;
+    font-size: 11px;
+}
+
+.limit-dialog {
+    text-align: center;
+}
+
+.limit-dialog .auth-brand {
+    justify-content: center;
+}
+
+.limit-dialog h2 {
+    font-size: 22px;
+}
+
+.limit-dialog .auth-description {
+    margin-bottom: 22px;
+}
+
+.limit-upgrade {
+    display: flex;
+    min-height: 56px;
+    align-items: center;
+    justify-content: center;
+    padding: 12px 16px;
+    color: #fff;
+    background: linear-gradient(135deg, #8768ad, #664d87);
+    border: 1px solid rgba(218, 203, 238, 0.22);
+    border-radius: 12px;
+    box-shadow: 0 8px 26px rgba(102, 75, 139, 0.24);
+    font-size: 13px;
+    font-weight: 700;
+    text-align: center;
+    text-decoration: none;
+    transition: filter 150ms ease, transform 150ms ease;
+}
+
+.limit-upgrade:hover {
+    filter: brightness(1.12);
+    transform: translateY(-1px);
+}
+
+@media (max-width: 640px) {
+    .sidebar-footer {
+        grid-template-columns: auto minmax(0, 1fr);
+    }
+
+    .profile-row {
+        grid-column: 1 / -1;
+        gap: 9px;
+        width: 100%;
+        justify-content: flex-start;
+    }
+
+    .profile-details {
+        display: flex;
+    }
+
+    .profile-menu {
+        display: inline-flex;
+        margin-left: auto;
+    }
+
+    .auth-dialog {
+        padding: 28px 22px;
+        border-radius: 17px;
+    }
+}
+</style>
+</head>
+<body>
+<div class="app">
+    <aside class="sidebar" aria-label="Panel nawigacyjny">
+        <div class="brand" aria-label="DarkMind AI">
+            <span class="brand-mark" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none">
+                    <path d="M12 2.8 14.2 9.8 21.2 12l-7 2.2-2.2 7-2.2-7L2.8 12l7-2.2L12 2.8Z" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/>
+                    <path d="m18.7 2.8.8 2.5 2.5.8-2.5.8-.8 2.5-.8-2.5-2.5-.8 2.5-.8.8-2.5Z" fill="currentColor"/>
+                </svg>
+            </span>
+            <span class="brand-name">DarkMind AI<small>Intelligence, refined</small></span>
+        </div>
+
+        <button class="new" type="button" onclick="newChat()">
+            <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                <path d="M12 5v14M5 12h14" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+            </svg>
+            Nowy czat
+        </button>
+
+        <div class="history-heading">TWOJE ROZMOWY</div>
+        <div class="history-list" id="history" aria-label="Historia rozmów"></div>
+        <button class="clear-history" type="button" onclick="clearHistory()">
+            <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                <path d="M4 7h16M10 11v6M14 11v6M5.5 7l1 14h11l1-14M9 7V4h6v3" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+            Wyczyść całą historię
+        </button>
+
+        <div class="sidebar-footer">
+            <button class="sidebar-link" type="button" aria-label="Ustawienia">
+                <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                    <path d="M12 8.5a3.5 3.5 0 1 0 0 7 3.5 3.5 0 0 0 0-7Z" stroke="currentColor" stroke-width="1.5"/>
+                    <path d="m19.4 13.5 1.2.9-1.2 2.1-1.5-.5a7.8 7.8 0 0 1-1.4.8l-.3 1.6h-2.4l-.4-1.6a7.8 7.8 0 0 1-1.5-.1l-1 1.3-2.1-1.2.5-1.5a7.8 7.8 0 0 1-.8-1.4l-1.6-.3v-2.4l1.6-.4a7.8 7.8 0 0 1 .1-1.5L5.3 8.3l1.2-2.1 1.5.5a7.8 7.8 0 0 1 1.4-.8l.3-1.6h2.4l.4 1.6a7.8 7.8 0 0 1 1.5.1l1-1.3 2.1 1.2-.5 1.5a7.8 7.8 0 0 1 .8 1.4l1.6.3v2.4l-1.6.4Z" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round" transform="translate(-1 -1)"/>
+                </svg>
+                Ustawienia
+            </button>
+
+            <section class="pro-card" aria-label="DarkMind Pro">
+                <div>
+                    <span class="pro-label">
+                        <svg viewBox="0 0 16 16" fill="none" aria-hidden="true">
+                            <path d="m8 1.5 1.5 4.7 4.8 1.6-4.8 1.5L8 14l-1.5-4.7-4.8-1.5 4.8-1.6L8 1.5Z" stroke="currentColor" stroke-width="1.1" stroke-linejoin="round"/>
+                        </svg>
+                        DARKMIND PRO
+                    </span>
+                    <strong>Więcej przestrzeni dla idei</strong>
+                    <p>Odkryj możliwości DarkMind AI.</p>
+                </div>
+                <a class="pro-button" href="https://buy.stripe.com/bJe8wP4tN7ycfqv8Y76sw00" target="_blank" rel="noopener noreferrer">Przejdź na Pro – 29 zł/mies.</a>
+            </section>
+
+            <div class="profile-row" aria-label="Profil użytkownika">
+                <div class="profile-avatar" id="profile-avatar" aria-hidden="true">DM</div>
+                <div class="profile-details">
+                    <strong id="profile-name">Twój profil</strong>
+                    <span id="profile-email">Nie zalogowano</span>
+                </div>
+                <button class="profile-menu" id="profile-auth-action" type="button" onclick="handleProfileAction()">Zaloguj się</button>
+            </div>
+        </div>
+    </aside>
+
+    <main class="main">
+        <header class="top">
+            <div class="top-context">
+                <span>DarkMind AI</span>
+                <span class="top-separator">/</span>
+                <span class="top-muted">Asystent AI</span>
+            </div>
+            <div class="top-badge"><span aria-hidden="true"></span>Twoja przestrzeń AI</div>
+        </header>
+
+        <section class="content" id="content" aria-label="Rozmowa z DarkMind AI">
+            <div class="conversation-shell">
+                <div class="welcome" id="welcome">
+                    <div class="welcome-content">
+                        <div class="welcome-mark" aria-hidden="true">
+                            <svg viewBox="0 0 24 24" fill="none">
+                                <path d="M12 2.8 14.2 9.8 21.2 12l-7 2.2-2.2 7-2.2-7L2.8 12l7-2.2L12 2.8Z" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/>
+                                <path d="m18.7 2.8.8 2.5 2.5.8-2.5.8-.8 2.5-.8-2.5-2.5-.8 2.5-.8.8-2.5Z" fill="currentColor"/>
+                            </svg>
+                        </div>
+                        <p class="welcome-eyebrow">Twój inteligentny partner</p>
+                        <h1>W czym mogę Ci <span>pomóc?</span></h1>
+                        <p class="welcome-description">DarkMind AI pomaga zamieniać pytania w klarowne odpowiedzi, pomysły i działanie.</p>
+                        <div class="welcome-grid" aria-label="Pomysły na wykorzystanie DarkMind AI">
+                            <article class="idea-card">
+                                <span class="idea-card-icon" aria-hidden="true">
+                                    <svg viewBox="0 0 24 24" fill="none">
+                                        <path d="M5 19h4l10.5-10.5a2.1 2.1 0 0 0-4-4L5 15v4Z" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/>
+                                        <path d="m13.8 6.2 4 4M5 22h14" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+                                    </svg>
+                                </span>
+                                <span class="idea-card-copy">
+                                    <span class="idea-card-title">Pisz i twórz</span>
+                                    <span class="idea-card-description">Dopracuj tekst, ton i nowe koncepcje.</span>
+                                </span>
+                            </article>
+                            <article class="idea-card">
+                                <span class="idea-card-icon" aria-hidden="true">
+                                    <svg viewBox="0 0 24 24" fill="none">
+                                        <path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v17H6.5A2.5 2.5 0 0 1 4 17.5v-12Z" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/>
+                                        <path d="M4 17.5A2.5 2.5 0 0 1 6.5 15H20M8 7h8M8 10h6" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+                                    </svg>
+                                </span>
+                                <span class="idea-card-copy">
+                                    <span class="idea-card-title">Analizuj i wyjaśniaj</span>
+                                    <span class="idea-card-description">Porządkuj informacje i poznawaj złożone tematy.</span>
+                                </span>
+                            </article>
+                            <article class="idea-card">
+                                <span class="idea-card-icon" aria-hidden="true">
+                                    <svg viewBox="0 0 24 24" fill="none">
+                                        <path d="m8 7-5 5 5 5M16 7l5 5-5 5M14 4l-4 16" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+                                    </svg>
+                                </span>
+                                <span class="idea-card-copy">
+                                    <span class="idea-card-title">Programuj z AI</span>
+                                    <span class="idea-card-description">Rozwijaj pomysły i rozwiązuj problemy z kodem.</span>
+                                </span>
+                            </article>
+                            <article class="idea-card">
+                                <span class="idea-card-icon" aria-hidden="true">
+                                    <svg viewBox="0 0 24 24" fill="none">
+                                        <circle cx="12" cy="12" r="8.5" stroke="currentColor" stroke-width="1.5"/>
+                                        <path d="M12 7v5l3.5 2M18.5 5.5l2-2" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+                                    </svg>
+                                </span>
+                                <span class="idea-card-copy">
+                                    <span class="idea-card-title">Planuj i odkrywaj</span>
+                                    <span class="idea-card-description">Zamień cele i inspiracje w konkretne kroki.</span>
+                                </span>
+                            </article>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="messages" id="messages" aria-live="polite"></div>
+
+                <div class="composer-wrap">
+                    <input class="image-file-input" id="image-input" type="file" accept="image/*" aria-label="Wybierz zdjęcie" onchange="handleImageSelection(event)">
+                    <div class="image-preview" id="image-preview" hidden>
+                        <img id="image-preview-image" alt="Podgląd wybranego zdjęcia">
+                        <button class="image-remove" type="button" aria-label="Usuń wybrane zdjęcie" onclick="removeSelectedImage()">×</button>
+                    </div>
+                    <div class="image-error" id="image-error" role="status" aria-live="polite"></div>
+                    <div class="assistant-mode-picker" role="group" aria-label="Wybierz tryb asystenta">
+                        <span class="assistant-mode-label">Tryb:</span>
+                        <button class="assistant-mode" type="button" data-assistant-mode="general" aria-pressed="true" onclick="setAssistantMode('general')">Asystent ogólny</button>
+                        <button class="assistant-mode" type="button" data-assistant-mode="teacher" aria-pressed="false" onclick="setAssistantMode('teacher')">Nauczyciel / Matura</button>
+                        <button class="assistant-mode" type="button" data-assistant-mode="creator" aria-pressed="false" onclick="setAssistantMode('creator')">Twórca TikTok / Reels</button>
+                        <button class="assistant-mode" type="button" data-assistant-mode="programmer" aria-pressed="false" onclick="setAssistantMode('programmer')">Programista</button>
+                    </div>
+                    <div class="composer">
+                        <button class="attach-button" type="button" aria-label="Dołącz zdjęcie" onclick="document.getElementById('image-input').click()">
+                            <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                                <path d="m8.5 12.5 6.7-6.7a3.1 3.1 0 0 1 4.4 4.4l-8.8 8.8a5 5 0 0 1-7.1-7.1l8.4-8.4" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+                            </svg>
+                        </button>
+                        <textarea id="question" rows="1" aria-label="Wiadomość do DarkMind AI" placeholder="Napisz wiadomość..."></textarea>
+                        <button class="send" type="button" onclick="sendMessage()">
+                            Wyślij
+                            <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                                <path d="M5 12h13M12 6l6 6-6 6" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+                            </svg>
+                        </button>
+                    </div>
+                    <div class="composer-meta">
+                        <span class="composer-hint">Enter — wyślij <span aria-hidden="true">·</span> Shift + Enter — nowa linia</span>
+                        <span class="daily-usage" id="daily-usage" aria-live="polite">Pozostało dziś: — / 10 wiadomości</span>
+                        <span class="note">DarkMind AI może popełniać błędy. Sprawdzaj ważne informacje.</span>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+</div>
+<div class="auth-overlay" id="auth-modal" hidden onclick="handleAuthBackdrop(event)">
+    <section class="auth-dialog" role="dialog" aria-modal="true" aria-labelledby="auth-title" aria-describedby="auth-description">
+        <button class="auth-close" type="button" aria-label="Zamknij okno logowania" onclick="closeAuthModal()">×</button>
+        <div class="auth-brand">
+            <span class="auth-brand-mark" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none">
+                    <path d="M12 2.8 14.2 9.8 21.2 12l-7 2.2-2.2 7-2.2-7L2.8 12l7-2.2L12 2.8Z" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/>
+                    <path d="m18.7 2.8.8 2.5 2.5.8-2.5.8-.8 2.5-.8-2.5-2.5-.8 2.5-.8.8-2.5Z" fill="currentColor"/>
+                </svg>
+            </span>
+            DarkMind AI
+        </div>
+        <h2 id="auth-title">Zaloguj się</h2>
+        <p class="auth-description" id="auth-description">Zaloguj się, aby rozpocząć rozmowę z DarkMind AI.</p>
+        <form class="auth-form" id="auth-form" onsubmit="submitAuth(event)">
+            <label for="auth-email">E-mail</label>
+            <input id="auth-email" type="email" autocomplete="email" required>
+            <label for="auth-password">Hasło</label>
+            <input id="auth-password" type="password" autocomplete="current-password" minlength="6" required>
+            <p class="auth-feedback" id="auth-feedback" role="status" aria-live="polite"></p>
+            <button class="auth-submit" id="auth-submit" type="submit">Zaloguj się</button>
+        </form>
+        <div class="auth-divider"><span>lub</span></div>
+        <button class="auth-google" id="auth-google" type="button" onclick="signInWithGoogle()">
+            <span class="auth-google-mark" aria-hidden="true">G</span>
+            Kontynuuj z Google
+        </button>
+        <button class="auth-mode-toggle" id="auth-mode-toggle" type="button" onclick="toggleAuthMode()">Nie masz konta? Zarejestruj się</button>
+    </section>
+</div>
+<div class="auth-overlay" id="daily-limit-modal" hidden onclick="handleDailyLimitBackdrop(event)">
+    <section class="auth-dialog limit-dialog" role="dialog" aria-modal="true" aria-labelledby="daily-limit-title" aria-describedby="daily-limit-description">
+        <button class="auth-close" type="button" aria-label="Zamknij informację o limicie" onclick="closeDailyLimitModal()">×</button>
+        <div class="auth-brand">
+            <span class="auth-brand-mark" aria-hidden="true">✦</span>
+            DarkMind AI
+        </div>
+        <h2 id="daily-limit-title">Dzisiejszy limit został wykorzystany</h2>
+        <p class="auth-description" id="daily-limit-description">Wykorzystałeś 10 wiadomości darmowego planu. Limit odnowi się o północy czasu polskiego.</p>
+        <a class="limit-upgrade" id="daily-limit-upgrade" href="https://buy.stripe.com/bJe8wP4tN7ycfqv8Y76sw00" target="_blank" rel="noopener noreferrer">Odblokuj DarkMind Pro – 29 zł/mies.</a>
+        <button class="auth-mode-toggle" type="button" onclick="closeDailyLimitModal()">Wróć do rozmowy</button>
+    </section>
+</div>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+
+let chats = JSON.parse(localStorage.getItem("darkmind_chats") || "[]");
+let current = [];
+let pendingChats = new Map();
+const IMAGE_DB_NAME = "darkmind_images";
+const IMAGE_STORE_NAME = "images";
+const MAX_IMAGE_SIZE_BYTES = 6 * 1024 * 1024;
+const SUPPORTED_IMAGE_TYPES = new Set([
+    "image/png",
+    "image/jpeg",
+    "image/gif",
+    "image/webp"
+]);
+let selectedImage = null;
+let imageSelectionVersion = 0;
+let imageSelectionPending = false;
+let imageSaving = false;
+let imageDatabasePromise = null;
+const renderedImageUrls = new Set();
+let supabaseClient = null;
+let authUser = null;
+let authMode = "signin";
+let authInitializationError = "";
+let previousAuthFocus = null;
+let dailyUsage = null;
+let dailyUsageLoadFailed = false;
+let previousDailyLimitFocus = null;
+let assistantMode = "general";
+
+function setAssistantMode(mode) {
+    const buttons = document.querySelectorAll(".assistant-mode");
+    const selectedButton = Array.from(buttons).find(
+        button => button.dataset.assistantMode === mode
+    );
+    if (!selectedButton) return;
+
+    assistantMode = mode;
+    buttons.forEach(button => {
+        button.setAttribute(
+            "aria-pressed",
+            String(button.dataset.assistantMode === assistantMode)
+        );
+    });
+}
+
+function renderDailyUsage() {
+    const counter = document.getElementById("daily-usage");
+    if (!counter) return;
+
+    if (!authUser) {
+        counter.textContent = "Zaloguj się, aby zobaczyć limit";
+    } else if (dailyUsageLoadFailed) {
+        counter.textContent = "Nie udało się wczytać limitu";
+    } else if (dailyUsage && dailyUsage.isPro) {
+        counter.textContent = "Plan: DarkMind Pro • Bez limitów";
+    } else if (!dailyUsage) {
+        counter.textContent = "Pozostało dziś: — / 10 wiadomości";
+    } else {
+        counter.textContent =
+            "Pozostało dziś: " + dailyUsage.remaining + " / " + dailyUsage.limit + " wiadomości";
+    }
+
+    counter.classList.toggle(
+        "limit-reached",
+        Boolean(dailyUsage && !dailyUsage.isPro && dailyUsage.remaining <= 0)
+    );
+    counter.classList.toggle(
+        "pro-plan",
+        Boolean(dailyUsage && dailyUsage.isPro)
+    );
+}
+
+function updateDailyUsage(usage) {
+    if (usage && usage.isPro === true) {
+        dailyUsage = { isPro: true };
+        dailyUsageLoadFailed = false;
+        renderDailyUsage();
+        return;
+    }
+
+    if (
+        !usage ||
+        !Number.isInteger(usage.limit) ||
+        !Number.isInteger(usage.used) ||
+        !Number.isInteger(usage.remaining)
+    ) {
+        throw new Error("Serwer zwrócił nieprawidłowy stan dziennego limitu.");
+    }
+
+    dailyUsage = {
+        isPro: false,
+        limit: usage.limit,
+        used: usage.used,
+        remaining: usage.remaining,
+        dayKey: usage.dayKey
+    };
+    dailyUsageLoadFailed = false;
+    renderDailyUsage();
+}
+
+async function refreshDailyUsage(session) {
+    if (!session || !session.access_token) {
+        dailyUsage = null;
+        dailyUsageLoadFailed = false;
+        renderDailyUsage();
+        return;
+    }
+
+    const response = await fetch("/api/chat-usage", {
+        headers: {
+            Authorization: "Bearer " + session.access_token
+        }
+    });
+    const data = await response.json();
+    if (!response.ok) {
+        throw new Error(data.error || "Nie udało się pobrać dziennego limitu.");
+    }
+
+    if (authUser && authUser.id !== session.user.id) return;
+    updateDailyUsage(data.usage);
+}
+
+function handleDailyUsageError(error) {
+    console.error("Nie udało się pobrać dziennego limitu:", error);
+    dailyUsage = null;
+    dailyUsageLoadFailed = true;
+    renderDailyUsage();
+}
+
+async function initializeAuth() {
+    try {
+        const response = await fetch("/api/auth-config", {
+            headers: { Accept: "application/json" }
+        });
+        const config = await response.json();
+
+        if (!response.ok) {
+            throw new Error(config.error || "Nie udało się wczytać konfiguracji logowania.");
+        }
+        if (!window.supabase || typeof window.supabase.createClient !== "function") {
+            throw new Error("Nie udało się wczytać biblioteki logowania.");
+        }
+
+        supabaseClient = window.supabase.createClient(config.url, config.anonKey);
+        const { data, error } = await supabaseClient.auth.getSession();
+        if (error) throw error;
+
+        updateProfile(data.session ? data.session.user : null);
+        if (data.session) {
+            refreshDailyUsage(data.session).catch(handleDailyUsageError);
+        }
+        supabaseClient.auth.onAuthStateChange((event, session) => {
+            updateProfile(session ? session.user : null);
+            if (session) {
+                closeAuthModal();
+                if (event !== "INITIAL_SESSION") {
+                    window.setTimeout(() => {
+                        refreshDailyUsage(session).catch(handleDailyUsageError);
+                    }, 0);
+                }
+            }
+        });
+    } catch (error) {
+        authInitializationError = error.message || "Nie udało się uruchomić logowania.";
+        console.error("Nie udało się uruchomić Supabase Auth:", error);
+        updateProfile(null);
+    }
+}
+
+function updateProfile(user) {
+    if (user && authUser && user.id !== authUser.id) {
+        dailyUsage = null;
+        dailyUsageLoadFailed = false;
+    }
+    authUser = user;
+    if (!user) {
+        dailyUsage = null;
+        dailyUsageLoadFailed = false;
+    }
+    const nameElement = document.getElementById("profile-name");
+    const emailElement = document.getElementById("profile-email");
+    const avatarElement = document.getElementById("profile-avatar");
+    const actionButton = document.getElementById("profile-auth-action");
+
+    if (!nameElement || !emailElement || !avatarElement || !actionButton) return;
+
+    const email = user && user.email ? user.email : "";
+    const metadata = user && user.user_metadata ? user.user_metadata : {};
+    const displayName = (
+        (typeof metadata.full_name === "string" && metadata.full_name) ||
+        (typeof metadata.name === "string" && metadata.name) ||
+        email ||
+        "Użytkownik"
+    );
+
+    nameElement.textContent = user ? displayName : "Twój profil";
+    emailElement.textContent = user ? (email || "Konto zalogowane") : "Nie zalogowano";
+    avatarElement.textContent = user
+        ? displayName.split(/\s+/).map(part => part[0]).slice(0, 2).join("").toUpperCase()
+        : "DM";
+    actionButton.textContent = user ? "Wyloguj" : "Zaloguj się";
+    actionButton.setAttribute(
+        "aria-label",
+        user ? "Wyloguj z DarkMind AI" : "Zaloguj się do DarkMind AI"
+    );
+    renderDailyUsage();
+}
+
+function setAuthFeedback(message, isSuccess) {
+    const feedback = document.getElementById("auth-feedback");
+    feedback.textContent = message || "";
+    feedback.classList.toggle("success", Boolean(isSuccess));
+}
+
+function updateAuthMode() {
+    const registering = authMode === "signup";
+    document.getElementById("auth-title").textContent =
+        registering ? "Utwórz konto" : "Zaloguj się";
+    document.getElementById("auth-description").textContent = registering
+        ? "Załóż konto, aby rozpocząć rozmowę z DarkMind AI."
+        : "Zaloguj się, aby rozpocząć rozmowę z DarkMind AI.";
+    document.getElementById("auth-submit").textContent =
+        registering ? "Utwórz konto" : "Zaloguj się";
+    document.getElementById("auth-mode-toggle").textContent = registering
+        ? "Masz już konto? Zaloguj się"
+        : "Nie masz konta? Zarejestruj się";
+    document.getElementById("auth-password").autocomplete =
+        registering ? "new-password" : "current-password";
+    setAuthFeedback("", false);
+}
+
+function openAuthModal(message) {
+    const modal = document.getElementById("auth-modal");
+    if (modal.hidden) {
+        previousAuthFocus = document.activeElement;
+    }
+    updateAuthMode();
+    modal.hidden = false;
+
+    const feedback = message || authInitializationError;
+    if (feedback) setAuthFeedback(feedback, false);
+    document.getElementById("auth-email").focus();
+}
+
+function closeAuthModal() {
+    const modal = document.getElementById("auth-modal");
+    if (!modal || modal.hidden) return;
+
+    modal.hidden = true;
+    if (previousAuthFocus && typeof previousAuthFocus.focus === "function") {
+        previousAuthFocus.focus();
+    }
+}
+
+function handleAuthBackdrop(event) {
+    if (event.target === event.currentTarget) closeAuthModal();
+}
+
+function openDailyLimitModal() {
+    const modal = document.getElementById("daily-limit-modal");
+    if (modal.hidden) {
+        previousDailyLimitFocus = document.activeElement;
+    }
+    modal.hidden = false;
+    document.getElementById("daily-limit-upgrade").focus();
+}
+
+function closeDailyLimitModal() {
+    const modal = document.getElementById("daily-limit-modal");
+    if (!modal || modal.hidden) return;
+
+    modal.hidden = true;
+    if (previousDailyLimitFocus && typeof previousDailyLimitFocus.focus === "function") {
+        previousDailyLimitFocus.focus();
+    }
+}
+
+function handleDailyLimitBackdrop(event) {
+    if (event.target === event.currentTarget) closeDailyLimitModal();
+}
+
+function toggleAuthMode() {
+    authMode = authMode === "signin" ? "signup" : "signin";
+    updateAuthMode();
+}
+
+async function submitAuth(event) {
+    event.preventDefault();
+    if (!supabaseClient) {
+        setAuthFeedback(
+            authInitializationError || "Logowanie jest jeszcze niedostępne. Spróbuj ponownie.",
+            false
+        );
+        return;
+    }
+
+    const email = document.getElementById("auth-email").value.trim();
+    const password = document.getElementById("auth-password").value;
+    const submitButton = document.getElementById("auth-submit");
+    const googleButton = document.getElementById("auth-google");
+    submitButton.disabled = true;
+    googleButton.disabled = true;
+    setAuthFeedback("", false);
+
+    try {
+        const result = authMode === "signup"
+            ? await supabaseClient.auth.signUp({
+                email,
+                password,
+                options: { emailRedirectTo: window.location.origin }
+            })
+            : await supabaseClient.auth.signInWithPassword({ email, password });
+
+        if (result.error) throw result.error;
+        if (authMode === "signup" && !result.data.session) {
+            setAuthFeedback("Sprawdź skrzynkę e-mail i potwierdź rejestrację.", true);
+        } else if (result.data.session) {
+            updateProfile(result.data.session.user);
+            closeAuthModal();
+        }
+    } catch (error) {
+        setAuthFeedback(error.message || "Nie udało się zalogować.", false);
+    } finally {
+        submitButton.disabled = false;
+        googleButton.disabled = false;
+    }
+}
+
+async function signInWithGoogle() {
+    if (!supabaseClient) {
+        setAuthFeedback(
+            authInitializationError || "Logowanie jest jeszcze niedostępne. Spróbuj ponownie.",
+            false
+        );
+        return;
+    }
+
+    const googleButton = document.getElementById("auth-google");
+    googleButton.disabled = true;
+    setAuthFeedback("", false);
+    try {
+        const { error } = await supabaseClient.auth.signInWithOAuth({
+            provider: "google",
+            options: { redirectTo: window.location.origin }
+        });
+        if (error) throw error;
+    } catch (error) {
+        setAuthFeedback(error.message || "Nie udało się rozpocząć logowania przez Google.", false);
+    } finally {
+        googleButton.disabled = false;
+    }
+}
+
+async function handleProfileAction() {
+    if (!authUser) {
+        openAuthModal();
+        return;
+    }
+    if (!supabaseClient) return;
+
+    try {
+        const { error } = await supabaseClient.auth.signOut();
+        if (error) throw error;
+        updateProfile(null);
+    } catch (error) {
+        console.error("Nie udało się wylogować:", error);
+        openAuthModal(error.message || "Nie udało się wylogować.");
+    }
+}
+
+document.addEventListener("keydown", event => {
+    if (event.key === "Escape") {
+        closeAuthModal();
+        closeDailyLimitModal();
+    }
+});
+
+function openImageDatabase() {
+    if (!window.indexedDB) {
+        return Promise.reject(new Error("IndexedDB nie jest dostępne."));
+    }
+
+    if (!imageDatabasePromise) {
+        imageDatabasePromise = new Promise((resolve, reject) => {
+            const request = window.indexedDB.open(IMAGE_DB_NAME, 1);
+            request.onupgradeneeded = () => {
+                if (!request.result.objectStoreNames.contains(IMAGE_STORE_NAME)) {
+                    request.result.createObjectStore(IMAGE_STORE_NAME);
+                }
+            };
+            request.onsuccess = () => resolve(request.result);
+            request.onerror = () => reject(request.error || new Error("Nie udało się otworzyć bazy zdjęć."));
+        });
+    }
+
+    return imageDatabasePromise;
+}
+
+function storeImage(imageId, file) {
+    return openImageDatabase().then(db => new Promise((resolve, reject) => {
+        const transaction = db.transaction(IMAGE_STORE_NAME, "readwrite");
+        transaction.objectStore(IMAGE_STORE_NAME).put(file, imageId);
+        transaction.oncomplete = () => resolve();
+        transaction.onerror = () => reject(transaction.error || new Error("Nie udało się zapisać zdjęcia."));
+        transaction.onabort = () => reject(transaction.error || new Error("Zapis zdjęcia został przerwany."));
+    }));
+}
+
+function loadStoredImage(imageId) {
+    return openImageDatabase().then(db => new Promise((resolve, reject) => {
+        const request = db.transaction(IMAGE_STORE_NAME, "readonly")
+            .objectStore(IMAGE_STORE_NAME)
+            .get(imageId);
+        request.onsuccess = () => resolve(request.result || null);
+        request.onerror = () => reject(request.error || new Error("Nie udało się odczytać zdjęcia."));
+    }));
+}
+
+function deleteStoredImages(imageIds) {
+    if (!imageIds.length) return Promise.resolve();
+
+    return openImageDatabase().then(db => new Promise((resolve, reject) => {
+        const transaction = db.transaction(IMAGE_STORE_NAME, "readwrite");
+        const store = transaction.objectStore(IMAGE_STORE_NAME);
+        imageIds.forEach(imageId => store.delete(imageId));
+        transaction.oncomplete = () => resolve();
+        transaction.onerror = () => reject(transaction.error || new Error("Nie udało się usunąć zdjęć."));
+        transaction.onabort = () => reject(transaction.error || new Error("Usuwanie zdjęć zostało przerwane."));
+    }));
+}
+
+function removeStoredImagesForChats(chatsToRemove) {
+    const imageIds = [];
+    chatsToRemove.forEach(chat => {
+        chat.forEach(message => {
+            if (message.imageId) imageIds.push(message.imageId);
+        });
+    });
+
+    deleteStoredImages(imageIds).catch(error => {
+        console.error("Nie udało się usunąć zdjęć z historii:", error);
+    });
+}
+
+function createImageId() {
+    return Date.now().toString(36) + "-" + Math.random().toString(36).slice(2);
+}
+
+function releaseRenderedImageUrls() {
+    renderedImageUrls.forEach(url => URL.revokeObjectURL(url));
+    renderedImageUrls.clear();
+}
+
+function showImageLoadError(container, error) {
+    console.error("Nie udało się wyświetlić zdjęcia z historii:", error);
+    container.textContent = "Nie udało się wczytać podglądu zdjęcia.";
+    container.classList.add("message-image-unavailable");
+}
+
+function appendUserImage(parent, message) {
+    if (!message.image && !message.imageId) return;
+
+    const container = document.createElement("div");
+    container.className = "message-image";
+
+    const image = document.createElement("img");
+    image.alt = "Zdjęcie wysłane przez użytkownika";
+    image.onerror = () => showImageLoadError(container, new Error("Nieprawidłowy obraz."));
+    container.appendChild(image);
+    parent.appendChild(container);
+
+    if (message.image) {
+        image.src = message.image;
+        return;
+    }
+
+    loadStoredImage(message.imageId).then(blob => {
+        if (!blob) throw new Error("Nie znaleziono zapisanego zdjęcia.");
+
+        const objectUrl = URL.createObjectURL(blob);
+        if (!image.isConnected) {
+            URL.revokeObjectURL(objectUrl);
+            return;
+        }
+
+        renderedImageUrls.add(objectUrl);
+        image.src = objectUrl;
+    }).catch(error => showImageLoadError(container, error));
+}
+
+function setImageError(message) {
+    document.getElementById("image-error").textContent = message;
+}
+
+function readImageAsDataUrl(file) {
+    return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = () => {
+            if (typeof reader.result === "string") {
+                resolve(reader.result);
+            } else {
+                reject(new Error("Nie udało się odczytać zdjęcia."));
+            }
+        };
+        reader.onerror = () => reject(reader.error || new Error("Nie udało się odczytać zdjęcia."));
+        reader.readAsDataURL(file);
+    });
+}
+
+async function handleImageSelection(event) {
+    const file = event.target.files && event.target.files[0];
+    const version = ++imageSelectionVersion;
+    selectedImage = null;
+    imageSelectionPending = false;
+    document.getElementById("image-preview").hidden = true;
+    document.getElementById("image-preview-image").removeAttribute("src");
+    setImageError("");
+
+    if (!file) return;
+
+    if (!SUPPORTED_IMAGE_TYPES.has(file.type)) {
+        event.target.value = "";
+        setImageError("Wybierz obraz PNG, JPEG, GIF lub WebP.");
+        return;
+    }
+
+    if (file.size > MAX_IMAGE_SIZE_BYTES) {
+        event.target.value = "";
+        setImageError("Maksymalny rozmiar zdjęcia to 6 MB.");
+        return;
+    }
+
+    imageSelectionPending = true;
+    try {
+        const dataUrl = await readImageAsDataUrl(file);
+        if (version !== imageSelectionVersion) return;
+
+        selectedImage = { file, dataUrl };
+        document.getElementById("image-preview-image").src = dataUrl;
+        document.getElementById("image-preview").hidden = false;
+    } catch (error) {
+        if (version !== imageSelectionVersion) return;
+        console.error("Nie udało się przygotować zdjęcia:", error);
+        event.target.value = "";
+        setImageError("Nie udało się odczytać zdjęcia. Spróbuj ponownie.");
+    } finally {
+        if (version === imageSelectionVersion) {
+            imageSelectionPending = false;
+        }
+    }
+}
+
+function removeSelectedImage() {
+    imageSelectionVersion++;
+    selectedImage = null;
+    imageSelectionPending = false;
+    document.getElementById("image-input").value = "";
+    document.getElementById("image-preview-image").removeAttribute("src");
+    document.getElementById("image-preview").hidden = true;
+    setImageError("");
+}
+
+function saveChats() {
+    localStorage.setItem("darkmind_chats", JSON.stringify(chats, (key, value) =>
+        key === "image" ? undefined : value
+    ));
+}
+
+async function copyCode(button, codeText) {
+    try {
+        if (!navigator.clipboard || typeof navigator.clipboard.writeText !== "function") {
+            throw new Error("Schowek nie jest dostępny w tej przeglądarce.");
+        }
+
+        await navigator.clipboard.writeText(codeText);
+        button.textContent = "Skopiowano";
+        button.classList.add("copied");
+    } catch (error) {
+        console.error("Nie udało się skopiować kodu:", error);
+        button.textContent = "Błąd kopiowania";
+        button.classList.add("copy-error");
+    }
+
+    window.setTimeout(() => {
+        button.textContent = "Kopiuj";
+        button.classList.remove("copied", "copy-error");
+    }, 1600);
+}
+
+function appendInlineMarkdown(parent, text) {
+    const inlinePattern = /(\*\*[^\n]+?\*\*|\*[^*\n]+\*|`[^`\n]+`)/g;
+    let lastIndex = 0;
+    let match;
+
+    while ((match = inlinePattern.exec(text)) !== null) {
+        if (match.index > lastIndex) {
+            parent.appendChild(document.createTextNode(text.slice(lastIndex, match.index)));
+        }
+
+        const token = match[0];
+        let element;
+        if (token.startsWith("**") && token.endsWith("**")) {
+            element = document.createElement("strong");
+            appendInlineMarkdown(element, token.slice(2, -2));
+        } else if (token.startsWith("*")) {
+            element = document.createElement("em");
+            appendInlineMarkdown(element, token.slice(1, -1));
+        } else {
+            element = document.createElement("code");
+            element.className = "inline-code";
+            element.textContent = token.slice(1, -1);
+        }
+
+        parent.appendChild(element);
+        lastIndex = inlinePattern.lastIndex;
+    }
+
+    if (lastIndex < text.length) {
+        parent.appendChild(document.createTextNode(text.slice(lastIndex)));
+    }
+}
+
+function appendCodeBlock(parent, languageName, codeText) {
+    const codeBlock = document.createElement("div");
+    codeBlock.className = "code-block";
+
+    const toolbar = document.createElement("div");
+    toolbar.className = "code-block-toolbar";
+
+    const language = document.createElement("span");
+    language.className = "code-language";
+    language.textContent = languageName || "CODE";
+    toolbar.appendChild(language);
+
+    const copyButton = document.createElement("button");
+    copyButton.className = "copy-code";
+    copyButton.type = "button";
+    copyButton.textContent = "Kopiuj";
+    copyButton.setAttribute("aria-label", "Kopiuj blok kodu");
+    copyButton.onclick = () => copyCode(copyButton, codeText);
+    toolbar.appendChild(copyButton);
+
+    const pre = document.createElement("pre");
+    const code = document.createElement("code");
+    code.textContent = codeText;
+    pre.appendChild(code);
+
+    codeBlock.appendChild(toolbar);
+    codeBlock.appendChild(pre);
+    parent.appendChild(codeBlock);
+}
+
+function appendAssistantContent(parent, text) {
+    const speaker = document.createElement("span");
+    speaker.className = "message-speaker";
+    speaker.textContent = "DarkMind AI:";
+    parent.appendChild(speaker);
+
+    const lines = text.split(/\r?\n/);
+    let paragraphLines = [];
+    let listElement = null;
+    let listType = null;
+
+    const flushParagraph = () => {
+        if (!paragraphLines.length) return;
+
+        const paragraph = document.createElement("p");
+        appendInlineMarkdown(paragraph, paragraphLines.join(" "));
+        parent.appendChild(paragraph);
+        paragraphLines = [];
+    };
+
+    const closeList = () => {
+        listElement = null;
+        listType = null;
+    };
+
+    for (let index = 0; index < lines.length; index++) {
+        const line = lines[index];
+        const fence = line.match(/^\s*```(.*)$/);
+        if (fence) {
+            flushParagraph();
+            closeList();
+
+            const language = fence[1].trim().split(/\s+/)[0] || "CODE";
+            const codeLines = [];
+            index++;
+            while (index < lines.length && !/^\s*```/.test(lines[index])) {
+                codeLines.push(lines[index]);
+                index++;
+            }
+            appendCodeBlock(parent, language, codeLines.join("\n"));
+            continue;
+        }
+
+        const unorderedItem = line.match(/^\s*[-*+]\s+(.+)$/);
+        const orderedItem = line.match(/^\s*\d+[.)]\s+(.+)$/);
+        const item = unorderedItem || orderedItem;
+        if (item) {
+            flushParagraph();
+            const nextListType = unorderedItem ? "ul" : "ol";
+            if (!listElement || listType !== nextListType) {
+                listElement = document.createElement(nextListType);
+                parent.appendChild(listElement);
+                listType = nextListType;
+            }
+
+            const listItem = document.createElement("li");
+            appendInlineMarkdown(listItem, item[1]);
+            listElement.appendChild(listItem);
+            continue;
+        }
+
+        closeList();
+        if (line.trim()) {
+            paragraphLines.push(line);
+        } else {
+            flushParagraph();
+        }
+    }
+
+    flushParagraph();
+}
+
+function render() {
+    const box = document.getElementById("messages");
+    releaseRenderedImageUrls();
+    box.innerHTML = "";
+
+    current.forEach(m => {
+        const div = document.createElement("div");
+        div.className = "message " + m.role;
+        if (m.role === "assistant") {
+            appendAssistantContent(div, m.text);
+        } else {
+            div.textContent = "Ty: " + m.text;
+            appendUserImage(div, m);
+        }
+        box.appendChild(div);
+    });
+
+    if (pendingChats.get(current)) {
+        const indicator = document.createElement("div");
+        indicator.className = "message assistant typing-indicator";
+        indicator.setAttribute("role", "status");
+        indicator.setAttribute("aria-live", "polite");
+
+        const label = document.createElement("span");
+        label.textContent = "DarkMind AI pisze";
+        indicator.appendChild(label);
+
+        const dots = document.createElement("span");
+        dots.className = "typing-dots";
+        dots.setAttribute("aria-hidden", "true");
+        for (let i = 0; i < 3; i++) {
+            dots.appendChild(document.createElement("span")).textContent = "•";
+        }
+        indicator.appendChild(dots);
+        box.appendChild(indicator);
+    }
+
+    box.scrollTop = box.scrollHeight;
+    document.getElementById("welcome").style.display =
+        current.length ? "none" : "block";
+}
+
+function rollbackRejectedMessage(chat, userMessage, imageToSend, imageId, text, input) {
+    const messageIndex = chat.indexOf(userMessage);
+    if (messageIndex !== -1) {
+        chat.splice(messageIndex, 1);
+    }
+
+    if (imageId) {
+        deleteStoredImages([imageId]).catch(error => {
+            console.error("Nie udało się usunąć niewysłanego zdjęcia:", error);
+        });
+    }
+
+    if (chat.length === 0) {
+        const chatIndex = chats.indexOf(chat);
+        if (chatIndex !== -1) chats.splice(chatIndex, 1);
+        if (current === chat) current = [];
+    }
+
+    if (current === chat) {
+        if (!input.value.trim()) input.value = text;
+        if (imageToSend && !selectedImage) {
+            selectedImage = imageToSend;
+            document.getElementById("image-preview-image").src = imageToSend.dataUrl;
+            document.getElementById("image-preview").hidden = false;
+        }
+    }
+
+    saveChats();
+    render();
+    renderHistory();
+}
+
+async function sendMessage() {
+    const input = document.getElementById("question");
+    const imageToSend = selectedImage;
+    const modeToSend = assistantMode;
+    const text = input.value.trim() ||
+        (imageToSend ? "Opisz, co jest na tym zdjęciu." : "");
+
+    if (!text) return;
+    if (!supabaseClient) {
+        openAuthModal();
+        return;
+    }
+
+    let session;
+    try {
+        const { data, error } = await supabaseClient.auth.getSession();
+        if (error) throw error;
+        session = data.session;
+    } catch (error) {
+        openAuthModal(error.message || "Nie udało się sprawdzić sesji logowania.");
+        return;
+    }
+
+    if (!session || !session.access_token) {
+        openAuthModal();
+        return;
+    }
+
+    if (dailyUsage && !dailyUsage.isPro && dailyUsage.remaining <= 0) {
+        try {
+            await refreshDailyUsage(session);
+        } catch (error) {
+            handleDailyUsageError(error);
+        }
+        if (dailyUsage && dailyUsage.remaining <= 0) {
+            openDailyLimitModal();
+            return;
+        }
+    }
+
+    if (imageSaving) return;
+    if (imageSelectionPending) {
+        setImageError("Poczekaj, aż zdjęcie będzie gotowe.");
+        return;
+    }
+
+    const chat = current;
+    let imageId = null;
+    if (imageToSend) {
+        imageSaving = true;
+        imageId = createImageId();
+        try {
+            await storeImage(imageId, imageToSend.file);
+        } catch (error) {
+            console.error("Nie udało się zapisać zdjęcia:", error);
+            setImageError("Nie udało się zapisać zdjęcia. Spróbuj ponownie.");
+            return;
+        } finally {
+            imageSaving = false;
+        }
+    }
+
+    const userMessage = { role: "user", text };
+    if (imageToSend) {
+        userMessage.image = imageToSend.dataUrl;
+        userMessage.imageId = imageId;
+    }
+    chat.push(userMessage);
+
+    if (!chats.includes(chat)) {
+        chats.push(chat);
+    }
+
+    const indicatorStartedAt = Date.now();
+    pendingChats.set(chat, (pendingChats.get(chat) || 0) + 1);
+    input.value = "";
+    if (imageToSend && selectedImage === imageToSend) {
+        removeSelectedImage();
+    }
+    saveChats();
+    render();
+    renderHistory();
+
+    try {
+        const requestBody = {
+            message: text,
+            mode: modeToSend
+        };
+        if (imageToSend) requestBody.image = imageToSend.dataUrl;
+
+        const response = await fetch("/api/chat", {
+            method: "POST",
+            headers: {
+                "Content-Type": "application/json",
+                Authorization: "Bearer " + session.access_token
+            },
+            body: JSON.stringify(requestBody)
+        });
+
+        const data = await response.json();
+        if (data.usage) updateDailyUsage(data.usage);
+
+        if (!response.ok) {
+            if (data.code === "DAILY_LIMIT_REACHED") {
+                rollbackRejectedMessage(
+                    chat,
+                    userMessage,
+                    imageToSend,
+                    imageId,
+                    text,
+                    input
+                );
+                openDailyLimitModal();
+                const error = new Error(data.error || "Wykorzystałeś dzienny limit wiadomości.");
+                error.code = "DAILY_LIMIT_REACHED";
+                throw error;
+            }
+
+            if (response.status === 401) {
+                openAuthModal(data.error || "Musisz się zalogować, żeby korzystać z DarkMind AI.");
+                const { error: signOutError } = await supabaseClient.auth.signOut();
+                if (signOutError) {
+                    console.error("Nie udało się zakończyć nieprawidłowej sesji:", signOutError);
+                }
+            }
+            throw new Error(data.error || "Wystąpił błąd.");
+        }
+
+        if (typeof data.reply !== "string" || !data.reply.trim()) {
+            throw new Error("Serwer nie zwrócił odpowiedzi.");
+        }
+
+        chat.push({
+            role: "assistant",
+            text: data.reply
+        });
+
+    } catch (error) {
+        if (error.code !== "DAILY_LIMIT_REACHED") {
+            chat.push({
+                role: "assistant",
+                text: "Wystąpił błąd: " + error.message
+            });
+        }
+    }
+
+    const remainingIndicatorTime = 700 - (Date.now() - indicatorStartedAt);
+    if (remainingIndicatorTime > 0) {
+        await new Promise(resolve => setTimeout(resolve, remainingIndicatorTime));
+    }
+
+    const pendingCount = pendingChats.get(chat) - 1;
+    if (pendingCount) {
+        pendingChats.set(chat, pendingCount);
+    } else {
+        pendingChats.delete(chat);
+    }
+
+    saveChats();
+    render();
+    renderHistory();
+}
+
+function newChat() {
+    current = [];
+    render();
+}
+
+function getChatTitle(chat) {
+    const firstMessage = chat && chat[0];
+    if (!firstMessage || typeof firstMessage.text !== "string") return "";
+
+    const text = firstMessage.text.trim().replace(/\s+/g, " ");
+    if (!text) return "";
+
+    const characters = Array.from(text);
+    return characters.length > 28
+        ? characters.slice(0, 28).join("").trimEnd() + "..."
+        : text;
+}
+
+function deleteChat(chat) {
+    const index = chats.indexOf(chat);
+    if (index === -1) return;
+
+    chats.splice(index, 1);
+    removeStoredImagesForChats([chat]);
+    if (current === chat) {
+        current = [];
+    }
+
+    saveChats();
+    render();
+    renderHistory();
+}
+
+function clearHistory() {
+    if (!chats.length) return;
+    if (!window.confirm("Czy na pewno chcesz wyczyścić całą historię rozmów?")) return;
+
+    const chatsToRemove = chats;
+    chats = [];
+    current = [];
+    removeStoredImagesForChats(chatsToRemove);
+    saveChats();
+    render();
+    renderHistory();
+}
+
+function renderHistory() {
+    const box = document.getElementById("history");
+    box.innerHTML = "";
+
+    chats.forEach(chat => {
+        const title = getChatTitle(chat);
+        if (!title) return;
+
+        const div = document.createElement("div");
+        div.className = "history";
+        div.setAttribute("title", title);
+
+        const titleText = document.createElement("span");
+        titleText.className = "history-title";
+        titleText.textContent = title;
+        div.appendChild(titleText);
+
+        div.onclick = () => {
+            current = chat;
+            render();
+        };
+
+        const deleteButton = document.createElement("button");
+        deleteButton.className = "history-delete";
+        deleteButton.type = "button";
+        deleteButton.textContent = "×";
+        deleteButton.setAttribute("aria-label", "Usuń rozmowę: " + title);
+        deleteButton.onclick = event => {
+            event.stopPropagation();
+            deleteChat(chat);
+        };
+        div.appendChild(deleteButton);
+
+        box.appendChild(div);
+    });
+}
+
+document.getElementById("question").addEventListener("keydown", e => {
+    if (e.key === "Enter" && !e.shiftKey) {
+        e.preventDefault();
+        sendMessage();
+    }
+});
+
+initializeAuth();
+renderHistory();
+render();
+</script>
+</body>
+</html>
